@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desappego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{--bg:#e9e2ff;--card:#fff;--ink:#1a0f3c;--bd:#1a0f3c;--mut:#5b4f85;--pink:#ff3d81;--sun:#ffd23f;--mint:#2de2a6;--vio:#6c3cff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150b33;--card:#241450;--ink:#f5f1ff;--bd:#f5f1ff;--mut:#b4a8e0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#150b33;--card:#241450;--ink:#f5f1ff;--bd:#f5f1ff;--mut:#b4a8e0;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 56px}
+h1,h2,.num{font-family:Unbounded,"Arial Black",system-ui,sans-serif;margin:0}
+h1{font-size:clamp(32px,11vw,56px);line-height:1;font-weight:800;letter-spacing:-.02em}
+h2{font-size:15px;font-weight:800;margin:30px 0 8px}
+p{margin:8px 0}
+.mut{color:var(--mut);font-size:14px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
+.pop{border:2.5px solid var(--bd);box-shadow:4px 4px 0 var(--bd);border-radius:14px}
+.btn{background:var(--pink);color:#1a0f3c;border:2.5px solid var(--bd);box-shadow:4px 4px 0 var(--bd);border-radius:12px;padding:13px 18px;font-weight:700;width:100%;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--bd)}
+.btn.sm{width:auto;padding:8px 14px;font-size:14px;box-shadow:3px 3px 0 var(--bd)}
+.btn.mint{background:var(--mint)}.btn.sun{background:var(--sun)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:10px 0}
+.ghost{background:var(--card);border:2px solid var(--bd);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:600}
+label,.lbl{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+input{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:2.5px solid var(--bd);background:var(--card);color:var(--ink)}
+.marq{overflow:hidden;margin:0 -16px 22px;background:var(--ink);color:var(--bg);font:800 13px/1 Unbounded,sans-serif;padding:10px 0;white-space:nowrap}
+.track{display:inline-block;animation:mq 22s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.hero{position:relative;padding:8px 0 4px}
+.stk{display:inline-block;background:var(--sun);color:#1a0f3c;border:2.5px solid var(--bd);border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;transform:rotate(-3deg);margin-top:12px;box-shadow:3px 3px 0 var(--bd)}
+.dot{position:absolute;border-radius:50%;border:2.5px solid var(--bd)}
+.d1{width:54px;height:54px;background:var(--mint);right:6px;top:-2px}
+.d2{width:26px;height:26px;background:var(--pink);right:64px;top:50px}
+.d3{width:18px;height:18px;background:var(--vio);right:18px;top:70px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 4px;padding:0;list-style:none}
+.steps li{background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:10px 8px;font-size:13px;font-weight:600;text-align:center;line-height:1.25}
+.steps b{display:block;font:800 20px/1.2 Unbounded,sans-serif;color:var(--vio)}
+.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.role{border:2.5px solid var(--bd);border-radius:14px;padding:16px 4px 12px;font-weight:700;box-shadow:4px 4px 0 var(--bd);color:#1a0f3c;transition:transform .1s,box-shadow .1s}
+.role .e{display:block;font-size:30px;margin-bottom:4px}
+.role[aria-pressed="true"]{transform:translate(4px,4px);box-shadow:0 0 0 var(--bd);outline:3px solid var(--vio);outline-offset:3px}
+.c-mint{background:var(--mint)}.c-sun{background:var(--sun)}.c-pink{background:var(--pink)}.c-vio{background:var(--vio);color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 18px}
+.top b{font:800 18px/1.2 Unbounded,sans-serif;display:block}
+.ticket{display:grid;grid-template-columns:1fr auto;background:var(--sun);color:#1a0f3c;border:2.5px solid var(--bd);box-shadow:6px 6px 0 var(--bd);border-radius:18px;overflow:hidden}
+.ticket .l{padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.ticket .num{font-size:64px;line-height:1;font-weight:800}
+.ticket .r{padding:14px;border-left:3px dashed #1a0f3c;background:var(--pink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.qr{background:#fff;padding:8px;border:2.5px solid #1a0f3c;border-radius:10px;line-height:0}
+.qr img,.qr canvas{max-width:100%;height:auto}
+.code{font:700 14px/1 ui-monospace,Menlo,Consolas,monospace;background:#fff;color:#1a0f3c;padding:5px 8px;border-radius:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.it{border:2.5px solid var(--bd);border-radius:14px;padding:12px;box-shadow:4px 4px 0 var(--bd);color:#1a0f3c;display:flex;flex-direction:column;gap:6px}
+.it .e{font-size:30px;line-height:1}
+.it b{font-size:15px;line-height:1.2}
+.it .cost{font-weight:700;font-size:14px}
+.it .btn{box-shadow:2px 2px 0 var(--bd);padding:8px;font-size:14px;background:#fff;margin-top:auto}
+.panel{background:var(--card);border:2.5px solid var(--bd);box-shadow:4px 4px 0 var(--bd);border-radius:14px;padding:16px;margin-top:16px}
+.panel.sel{background:var(--mint);color:#1a0f3c}
+.panel.sel .mut{color:#1a0f3c;opacity:.75}
+.row{display:flex;gap:10px;align-items:flex-end}
+.row>*{flex:1}.row>.fix{flex:0 0 auto}
+.person{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:2px dashed var(--line,#9a8fd0)}
+.av{width:42px;height:42px;border-radius:50%;border:2.5px solid var(--bd);display:grid;place-items:center;font-size:20px;color:#1a0f3c;flex:none}
+.person .t{flex:1;min-width:0}.person .t b{display:block}
+.bal{font:800 18px Unbounded,sans-serif}
+.log{font-size:14px;padding:8px 0;border-bottom:2px dashed #9a8fd0;display:flex;justify-content:space-between;gap:10px}
+.plus{color:var(--vio);font-weight:800}.minus{color:var(--pink);font-weight:800}
+:root[data-theme="dark"] .plus,.dk .plus{color:var(--mint)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .plus{color:var(--mint)}}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) scale(.9);background:var(--pink);color:#1a0f3c;border:2.5px solid var(--bd);box-shadow:4px 4px 0 var(--bd);padding:11px 18px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+@media (prefers-reduced-motion:reduce){.track{animation:none}#toast,.btn,.role{transition:none}}
+
+main{max-width:860px}
+.note{background:var(--card);border:2.5px solid var(--bd);box-shadow:4px 4px 0 var(--bd);border-radius:14px;padding:14px 16px;margin:6px 0 26px}
+.note b{font:800 16px/1.3 Unbounded,sans-serif;display:block;margin-bottom:6px}
+.stage{display:flex;flex-wrap:wrap;gap:34px;justify-content:center}
+.cap{font-weight:700;text-align:center;margin-bottom:10px}
+.phone{width:340px;max-width:100%;min-height:560px;border:3px solid var(--bd);border-radius:36px;padding:22px 16px 18px;background:transparent;box-shadow:8px 8px 0 var(--bd)}
+.phone h1{font-size:34px}
+.phone .num{font-size:56px}
+.live{font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+.live::first-letter{color:#14b87d}
+.cam{position:relative;height:270px;border-radius:18px;background:#0e0820;overflow:hidden;margin-bottom:16px;color:#fff}
+.cam i{position:absolute;width:38px;height:38px;border:4px solid var(--mint)}
+.cam .c1{top:20px;left:20px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.cam .c2{top:20px;right:20px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.cam .c3{bottom:20px;left:20px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.cam .c4{bottom:20px;right:20px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.cam .beam{position:absolute;left:26px;right:26px;height:3px;background:var(--pink);box-shadow:0 0 12px var(--pink);animation:beam 2.2s ease-in-out infinite alternate}
+.cam p{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;font-size:13px;font-weight:600;opacity:.85}
+@keyframes beam{from{top:30px}to{top:232px}}
+@keyframes pop{from{transform:scale(.9)}to{transform:scale(1)}}
+.flash{background:var(--pink);color:#1a0f3c;border:2.5px solid var(--bd);border-radius:12px;padding:10px 12px;font-weight:800;margin-bottom:14px;text-align:center;animation:pop .35s}
+.bump{display:inline-block;animation:pop .35s}
+.phone .steps{gap:6px}.phone .steps li{font-size:12px;padding:8px 4px}
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg span{position:absolute;bottom:-70px;opacity:.4;animation:float linear infinite}
+@keyframes float{0%{transform:translate(0,0) rotate(-12deg)}50%{transform:translate(28px,-55vh) rotate(14deg)}100%{transform:translate(-10px,-115vh) rotate(-12deg)}}
+main{position:relative;z-index:1}
+#toast{z-index:5}
+@media (prefers-reduced-motion:reduce){.cam .beam,.flash,.bump{animation:none}.bg span{animation:none;bottom:auto;top:var(--t)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ph{font:800 16px/1.3 Unbounded,"Arial Black",system-ui,sans-serif;display:block}
+.secs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sec{background:#fff;color:#1a0f3c;border:2.5px solid var(--bd);border-radius:12px;padding:10px 6px;font-weight:700;font-size:14px;line-height:1.2;box-shadow:3px 3px 0 var(--bd);transition:transform .1s,box-shadow .1s}
+.sec .e{display:block;font-size:22px;margin-bottom:2px}
+.sec[aria-pressed="true"]{background:var(--vio);color:#fff;transform:translate(3px,3px);box-shadow:0 0 0 var(--bd)}
+.btn.plain{background:var(--card);color:var(--ink)}
+dialog.cf{border:2.5px solid var(--bd);box-shadow:6px 6px 0 var(--bd);border-radius:16px;background:var(--card);color:var(--ink);padding:0;width:min(360px,calc(100vw - 32px));max-width:none}
+dialog.cf[open]{animation:pop .2s}
+dialog.cf::backdrop{background:rgba(26,15,60,.6)}
+dialog.cf form{padding:20px}
+dialog.cf .row{align-items:stretch}
+dialog.cf h3{font:800 18px/1.3 Unbounded,"Arial Black",system-ui,sans-serif;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){.sec{transition:none}dialog.cf[open]{animation:none}}
+
+main{max-width:520px}
+</style>
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true"></div>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<dialog class="cf" id="cf" aria-labelledby="cft" aria-describedby="cfp"><form method="dialog"><h3 id="cft"></h3><p id="cfp"></p><div class="row" style="margin-top:18px"><button class="btn plain" value="no">Cancelar</button><button class="btn" id="cfok" value="ok">Confirmar</button></div></form></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,query,where,limit,orderBy,getDocs,setDoc,deleteDoc,onSnapshot,runTransaction,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {firebaseConfig,ORG_EMAIL} from "./config.js";
+
+const fb=initializeApp(firebaseConfig),auth=getAuth(fb),app=document.getElementById("app");
+let db;try{db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});}catch(e){db=getFirestore(fb);}
+const ROLES=[{v:"Estudiante",e:"🎒",k:"mint"},{v:"Docente",e:"🍎",k:"sun"},{v:"No docente",e:"💼",k:"vio"},{v:"Graduados",e:"🎓",k:"pink"}];
+const SECTORS=[{v:"Hogar y bazar",e:"🏠"},{v:"Libros y librería",e:"📚"},{v:"Electrodomésticos",e:"🔌"},{v:"Placard circular",e:"👕"}];
+const F=["¡Disfrutalo!","¡Gracias por desapegarte!","¡Felicitaciones, buena elección!","¡Que lo disfrutes mucho!","¡Gracias por ser parte!"];
+const rinfo=v=>ROLES.find(r=>r.v===v)||ROLES[3];
+const plural=n=>n+(n===1?" cupón":" cupones");
+const left=n=>(n===1?"Te va a quedar ":"Te van a quedar ")+plural(n);
+const newId=()=>"DS-"+(Math.random().toString(36)+"00000").slice(2,7).toUpperCase();
+const CODE=/^DS-[A-Z0-9]{5}$/;
+const SAVED=()=>{try{const c=localStorage.getItem("ds_code");return CODE.test(c||"")?c:null;}catch(e){return null;}};
+const SAVE=c=>{try{c?localStorage.setItem("ds_code",c):localStorage.removeItem("ds_code");}catch(e){}};
+let user=null,isOrg=false,mode=SAVED()?"loading":"home",role="Estudiante",me=null,meId=null,prev=null,prevTx=null,skip=false,unsubMe=null,
+    sel=null,selId=null,unsubSel=null,secs=[],flash="",ft=null,stream=null,raf=0,shown=null;
+
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2800);}
+function flashMsg(m){flash=m;clearTimeout(ft);ft=setTimeout(()=>{flash="";const f=app.querySelector(".flash");if(f)f.remove();},3000);}
+const cf=document.getElementById("cf");
+cf.addEventListener("click",e=>{if(e.target===cf)cf.close("no");});
+function ask(t,p,ok,k){
+ if(typeof cf.showModal!=="function")return Promise.resolve(window.confirm(t+"\n\n"+p));
+ if(cf.open)return Promise.resolve(false);
+ document.getElementById("cft").textContent=t;document.getElementById("cfp").textContent=p;
+ const b=document.getElementById("cfok");b.textContent=ok;b.className="btn "+k;
+ cf.returnValue="";cf.showModal();
+ return new Promise(r=>cf.addEventListener("close",()=>r(cf.returnValue==="ok"),{once:true}));
+}
+
+function homeView(){
+ const m="DESAPEGATE ✦ SOLTÁ ✦ RENOVATE ✦ ";
+ return `<div class="marq"><div class="track">${m.repeat(6)}</div></div>
+<div class="hero"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span><h1>Desappego</h1><span class="stk">feria de desapego</span></div>
+<p style="font-size:18px;font-weight:600;margin-top:18px">Soltá lo que ya no usás y llevate algo que sí.</p>
+<ol class="steps"><li>Dejás un objeto</li><li>Ganás un cupón</li><li>Elegís algo que te sirva</li></ol>
+<h2>¿Quién sos?</h2><div class="roles">${ROLES.map(r=>`<button class="role c-${r.k}" data-act="role" data-v="${r.v}" aria-pressed="${r.v===role}"><span class="e">${r.e}</span>${r.v}</button>`).join("")}</div>
+<p style="margin-top:26px"><button class="btn" data-act="enter">Generar mi QR</button></p>
+<p style="text-align:center"><button class="link" data-act="goorg">Soy organizador/a</button></p>`;
+}
+function personView(){
+ const c=me.coupons;
+ return `<div class="top"><div><b>${rinfo(me.role).e} ${me.role}</b><span class="mut">Tu código es ${meId}</span></div></div>
+${flash?`<div class="flash" role="status">${flash}</div>`:""}
+<div class="ticket"><div class="l"><span style="font-weight:700">Tus cupones</span><span class="num${flash?" bump":""}">${c}</span><span style="font-size:14px;font-weight:600">Mostrá este QR cuando dejes algo.</span></div>
+<div class="r"><div class="qr" id="qr"></div><span class="code">${meId}</span></div></div>
+<p style="margin-top:18px"><button class="btn mint" data-act="use"${c<1?" disabled":""}>Consumir un cupón</button></p>
+<div class="panel"><b class="ph">¿Querés transferir cupones?</b><p class="mut" style="margin:4px 0 0">Pedile a la otra persona el código que aparece debajo de su QR.</p>
+<label for="tto">Código de la otra persona</label><input id="tto" placeholder="DS-AB12C" autocapitalize="characters" autocomplete="off" spellcheck="false">
+<label for="tqty">Cantidad de cupones</label><input id="tqty" type="number" min="1" max="${Math.max(c,1)}" value="1" inputmode="numeric">
+<p style="margin:14px 0 0"><button class="btn sun" data-act="send"${c<1?" disabled":""}>Transferir cupones</button></p></div>
+${c===0?`<p style="text-align:center;margin:22px 0 0"><button class="link" data-act="reset">Cambiar mi rol</button></p>`:""}
+<p style="text-align:center;margin-top:10px"><button class="link" data-act="goorg">Soy organizador/a</button></p>`;
+}
+function lockView(){
+ return `<div class="top"><div><b>🔒 Organización</b><span class="mut">Entrada con clave</span></div><button class="ghost" data-act="back">Volver</button></div>
+<div class="panel" style="margin-top:0"><label for="pw" style="margin-top:0">Clave</label><input id="pw" type="password" autocomplete="off" placeholder="Escribí la clave">
+<p style="margin:14px 0 0"><button class="btn" data-act="login">Entrar</button></p></div>`;
+}
+function orgView(){
+ let h=`<div class="top"><div><b>Organización</b><span class="live">● en vivo</span></div><button class="ghost" data-act="logout">Salir</button></div>`;
+ if(!sel) return h+`<div class="cam"><video id="vid" playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="beam"></span><p>Apuntá al QR de la persona</p></div>
+<div class="panel" style="margin-top:0"><label for="code" style="margin-top:0">¿No escanea? Escribí el código</label><div class="row"><input id="code" placeholder="DS-AB12C" autocapitalize="characters"><button class="btn sun sm fix" data-act="read">Leer</button></div></div>
+<h2>Datos para analizar</h2><div class="row"><button class="btn sm" data-act="csv" data-k="mov">Movimientos (CSV)</button><button class="btn sm sun" data-act="csv" data-k="ppl">Personas (CSV)</button></div>`;
+ return h+`<div class="panel sel" style="margin-top:0"><b>${rinfo(sel.role).e} ${sel.role} · ${selId}</b><br><span class="mut">Tiene ${plural(sel.coupons)}</span>
+<label for="qty">Cantidad de cupones</label><input id="qty" type="number" min="1" value="1" inputmode="numeric">
+<p class="lbl" id="secl">Sectores de lo que dejó</p><div class="secs" role="group" aria-labelledby="secl">${SECTORS.map(s=>`<button class="sec" data-act="sec" data-v="${s.v}" aria-pressed="${secs.includes(s.v)}"><span class="e">${s.e}</span>${s.v}</button>`).join("")}</div>
+<p class="mut" style="margin:8px 0 0">Podés marcar más de uno. Se pide al dar cupones y la persona no lo ve.</p>
+<div class="row" style="margin-top:14px"><button class="btn" data-act="give">Dar cupones</button><button class="btn sun" data-act="take">Quitar cupones</button></div></div>
+<p style="text-align:center"><button class="link" data-act="rescan">Escanear otro QR</button></p>`;
+}
+function render(){
+ stopCam();
+ // Si se vuelve a dibujar la misma pantalla (por ejemplo, cambió un saldo), se conserva lo escrito y el foco.
+ const same=mode===shown,ae=document.activeElement,inApp=same&&ae&&app.contains(ae),keep={};
+ const fid=inApp&&ae.id?ae.id:null,fk=inApp&&ae.dataset&&ae.dataset.act?ae.dataset.act+"|"+(ae.dataset.v||""):null;
+ let ss=null;
+ if(same){app.querySelectorAll("input[id]").forEach(i=>{keep[i.id]=i.value;});if(fid)try{ss=[ae.selectionStart,ae.selectionEnd];}catch(e){}}
+ app.innerHTML=mode==="loading"?'<p class="mut" style="text-align:center;margin-top:35vh">Cargando…</p>':
+  mode==="person"&&me?personView():mode==="lock"?lockView():mode==="org"?orgView():homeView();
+ shown=mode;
+ for(const k in keep){const i=document.getElementById(k);if(i)i.value=keep[k];}
+ if(fid){const i=document.getElementById(fid);if(i){i.focus({preventScroll:true});if(ss&&ss[0]!=null)try{i.setSelectionRange(ss[0],ss[1]);}catch(e){}}}
+ else if(fk){const b=[...app.querySelectorAll("[data-act]")].find(x=>x.dataset.act+"|"+(x.dataset.v||"")===fk);if(b)b.focus({preventScroll:true});}
+ const q=document.getElementById("qr");
+ if(q){try{new QRCode(q,{text:meId,width:140,height:140,colorDark:"#1a0f3c",colorLight:"#ffffff"});}catch(e){q.textContent=meId;}}
+ if(document.getElementById("vid"))startCam();
+}
+
+let jq=null;const loadQR=()=>jq||(jq=new Promise((ok,no)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";e.onload=ok;e.onerror=()=>{jq=null;no();};document.head.appendChild(e);}));
+async function startCam(){
+ const v=document.getElementById("vid");
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:640},height:{ideal:480}}});v.srcObject=stream;await v.play();}
+ catch(e){stream=null;toast("No se pudo abrir la cámara. Escribí el código a mano.");return;}
+ try{await loadQR();}catch(e){toast("No se pudo cargar el lector de QR. Escribí el código a mano.");return;}
+ if(!stream)return;
+ const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});let last=0;
+ const loop=t=>{
+  if(!stream)return;
+  if(t-last>140&&v.readyState>=2&&v.videoWidth){
+   last=t;const k=Math.min(1,640/v.videoWidth);c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);x.drawImage(v,0,0,c.width,c.height);
+   const im=x.getImageData(0,0,c.width,c.height),r=jsQR(im.data,im.width,im.height,{inversionAttempts:"dontInvert"});
+   if(r&&CODE.test(r.data)){stopCam();watchSel(r.data);return;}
+  }
+  raf=requestAnimationFrame(loop);
+ };
+ raf=requestAnimationFrame(loop);
+}
+function stopCam(){cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+
+function watchMe(id){
+ if(unsubMe)unsubMe();
+ unsubMe=onSnapshot(doc(db,"people",id),s=>{
+  if(!s.exists()){SAVE(null);if(mode==="loading"){mode="home";render();}return;}
+  const d=s.data();
+  if(prev!==null&&d.coupons!==prev&&!skip){const df=d.coupons-prev;flashMsg(df>0?(d.tx&&d.tx!==prevTx?"🎁 Te transfirieron ":"🎉 +")+plural(df):"−"+plural(-df));}
+  prev=d.coupons;prevTx=d.tx||null;skip=false;me=d;meId=id;mode="person";SAVE(id);render();
+ },()=>{SAVE(null);if(mode==="loading"||mode==="org"){mode="home";render();}else toast("No se pudo leer tu saldo. Revisá la conexión.");});
+}
+function watchSel(id){
+ if(unsubSel)unsubSel();
+ selId=id;secs=[];
+ unsubSel=onSnapshot(doc(db,"people",id),s=>{
+  if(!s.exists()){toast("No hay nadie con ese código");rescan();return;}
+  sel=s.data();render();
+ },()=>{toast("No se pudo leer ese código");rescan();});
+}
+function rescan(){if(unsubSel)unsubSel();unsubSel=null;selId=null;sel=null;render();}
+
+async function move(code,type,qty,sec){
+ const pref=doc(db,"people",code),mref=doc(collection(db,"movements"));
+ await runTransaction(db,async tx=>{
+  const s=await tx.get(pref);if(!s.exists())throw new Error("noexiste");
+  const p=s.data(),nb=p.coupons+(type==="give"?qty:-qty);
+  if(nb<0)throw new Error("saldo:"+p.coupons);
+  tx.update(pref,{coupons:nb});
+  tx.set(mref,{personId:code,role:p.role,type,qty,balanceAfter:nb,by:isOrg?"org":"person",uid:user.uid,at:serverTimestamp(),...(sec?{sectors:sec}:{})});
+ });
+}
+// Pasa cupones de esta persona a otra. Las dos fichas guardan el id del movimiento (tx)
+// para que las reglas de Firebase comprueben que lo que se resta es lo mismo que se suma.
+async function transfer(to,qty){
+ const pref=doc(db,"people",meId),tref=doc(db,"people",to),mref=doc(collection(db,"movements"));
+ await runTransaction(db,async tx=>{
+  const s=await tx.get(pref);if(!s.exists())throw new Error("noexiste");
+  const p=s.data(),nb=p.coupons-qty;
+  if(nb<0)throw new Error("saldo:"+p.coupons);
+  tx.update(pref,{coupons:nb,tx:mref.id});
+  tx.update(tref,{coupons:increment(qty),tx:mref.id});
+  tx.set(mref,{personId:meId,toId:to,role:p.role,type:"transfer",qty,balanceAfter:nb,by:"person",uid:user.uid,at:serverTimestamp()});
+ });
+}
+async function csv(k){
+ const rows=[];
+ if(k==="mov"){
+  rows.push(["fecha","codigo","rol","tipo","cantidad","saldo_despues","hecho_por","sectores","destino"]);
+  (await getDocs(query(collection(db,"movements"),orderBy("at")))).forEach(d=>{const m=d.data();rows.push([m.at?m.at.toDate().toISOString():"",m.personId,m.role,m.type,m.qty,m.balanceAfter,m.by,(m.sectors||(m.sector?[m.sector]:[])).join(" + "),m.toId||""]);});
+ }else{
+  rows.push(["codigo","rol","cupones_actuales","registro"]);
+  (await getDocs(collection(db,"people"))).forEach(d=>{const p=d.data();rows.push([d.id,p.role,p.coupons,p.createdAt?p.createdAt.toDate().toISOString():""]);});
+ }
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"}));
+ a.download=(k==="mov"?"movimientos":"personas")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+async function act(a,d){
+ if(a==="role"){role=d.v;render();}
+ else if(a==="enter"){
+  if(!user){toast("Conectando… probá de nuevo en un segundo.");return;}
+  for(let i=0;i<4;i++){
+   const id=newId();
+   try{await setDoc(doc(db,"people",id),{owner:user.uid,role,coupons:0,createdAt:serverTimestamp()});watchMe(id);return;}
+   catch(e){if(i===3)toast("No se pudo crear tu QR. Probá de nuevo.");}
+  }
+ }
+ else if(a==="reset"){
+  if(!meId||!me||me.coupons!==0)return;
+  if(!await ask("¿Querés cambiar tu rol?","Si continuás, se va a crear un usuario nuevo con otro QR y otro código, y se perderán todos los cupones que tengas en este momento. ¿Querés continuar?","Sí, cambiar mi rol",""))return;
+  if(!meId||!me||me.coupons!==0){toast("No se pudo cambiar el rol porque ahora tenés cupones.");return;}
+  const id=meId;if(unsubMe){unsubMe();unsubMe=null;}
+  try{await deleteDoc(doc(db,"people",id));SAVE(null);me=null;meId=null;prev=null;prevTx=null;flash="";mode="home";render();}
+  catch(e){toast("No se pudo cambiar el rol. Probá de nuevo.");watchMe(id);}
+ }
+ else if(a==="goorg"){mode="lock";render();const e=document.getElementById("pw");if(e)e.focus();}
+ else if(a==="back"){mode=me?"person":"home";render();}
+ else if(a==="login"){
+  const e=document.getElementById("pw");
+  try{await signInWithEmailAndPassword(auth,ORG_EMAIL,e.value);}
+  catch(err){
+   const bad=["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-login-credentials"].includes(err.code);
+   toast(bad?"Clave incorrecta":"No se pudo entrar. Revisá la conexión.");
+   if(bad){e.value="";e.classList.add("shake");e.addEventListener("animationend",()=>e.classList.remove("shake"),{once:true});}
+   e.focus();
+  }
+ }
+ else if(a==="logout"){stopCam();if(unsubSel)unsubSel();await signOut(auth);}
+ else if(a==="read"){const c=(document.getElementById("code").value||"").trim().toUpperCase();if(CODE.test(c))watchSel(c);else toast("Ese código no es válido");}
+ else if(a==="rescan"){rescan();}
+ else if(a==="sec"){secs=secs.includes(d.v)?secs.filter(v=>v!==d.v):[...secs,d.v];render();}
+ else if(a==="give"||a==="take"){
+  const n=parseInt(document.getElementById("qty").value,10);
+  if(!(n>0)){toast("Indicá cuántos cupones");return;}
+  if(a==="give"&&!secs.length){toast("Elegí al menos un sector de lo que dejó");return;}
+  try{
+   await move(selId,a,n,a==="give"?SECTORS.map(s=>s.v).filter(v=>secs.includes(v)):null);toast(a==="give"?"Listo: +"+plural(n):"Listo: −"+plural(n));
+   const q=document.getElementById("qty");if(q)q.value="1";if(a==="give")secs=[];render();
+  }
+  catch(e){toast(String(e.message).startsWith("saldo:")?"Solo tiene "+plural(+e.message.split(":")[1]):"No se pudo guardar. Probá de nuevo.");}
+ }
+ else if(a==="use"){
+  if(!me||me.coupons<1)return;
+  if(!await ask("¿Consumir 1 cupón?",left(me.coupons-1)+". No se puede deshacer.","Sí, consumir","mint"))return;
+  if(!me||me.coupons<1)return;
+  skip=true;
+  try{await move(meId,"consume",1);flashMsg("⭐ "+F[Math.floor(Math.random()*F.length)]+" ✨<br><span style='font-weight:600;font-size:14px'>−1 cupón consumido</span>");render();}
+  catch(e){skip=false;toast("No se pudo descontar. Probá de nuevo.");}
+ }
+ else if(a==="send"){
+  if(!me)return;
+  let c=(document.getElementById("tto").value||"").toUpperCase().replace(/\s+/g,"");
+  if(/^[A-Z0-9]{5}$/.test(c))c="DS-"+c;
+  const n=Number(document.getElementById("tqty").value);
+  if(!CODE.test(c)){toast("Ese código no es válido. Tiene que ser como DS-AB12C.");return;}
+  if(c===meId){toast("Ese es tu propio código.");return;}
+  if(!Number.isInteger(n)||n<1){toast("Indicá cuántos cupones querés transferir.");return;}
+  if(n>me.coupons){toast("Solo tenés "+plural(me.coupons)+".");return;}
+  if(!await ask("¿Transferir "+plural(n)+" a "+c+"?",left(me.coupons-n)+". No se puede deshacer.","Sí, transferir","sun"))return;
+  skip=true;
+  try{
+   await transfer(c,n);
+   const t=document.getElementById("tto"),q=document.getElementById("tqty");if(t)t.value="";if(q)q.value="1";
+   flashMsg("💸 Transferiste "+plural(n)+" a "+c);render();
+  }
+  catch(e){
+   skip=false;const m=String(e.message);
+   toast(m.startsWith("saldo:")?"Solo tenés "+plural(+m.split(":")[1])+".":e.code==="permission-denied"||e.code==="not-found"?"No encontramos a nadie con el código "+c+". Revisalo.":"No se pudo transferir. Revisá la conexión.");
+  }
+ }
+ else if(a==="csv"){try{await csv(d.k);}catch(e){toast("No se pudieron descargar los datos.");}}
+}
+
+onAuthStateChanged(auth,async u=>{
+ if(!u){try{await signInAnonymously(auth);}catch(e){mode="home";render();toast("No se pudo conectar. Revisá la configuración de Firebase.");}return;}
+ user=u;isOrg=!u.isAnonymous&&u.email===ORG_EMAIL;
+ if(unsubMe)unsubMe();if(unsubSel)unsubSel();
+ me=null;meId=null;prev=null;prevTx=null;sel=null;selId=null;
+ if(isOrg){mode="org";render();return;}
+ const sv=SAVED();if(sv){watchMe(sv);return;}
+ try{const q=await getDocs(query(collection(db,"people"),where("owner","==",u.uid),limit(1)));if(!q.empty){watchMe(q.docs[0].id);return;}}catch(e){}
+ if(mode==="loading"||mode==="org"){mode="home";render();}
+});
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b)act(b.dataset.act,b.dataset);});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const id=e.target.id;if(id==="pw")act("login",{});if(id==="code")act("read",{});
+ if(id==="tto"){e.preventDefault();const q=document.getElementById("tqty");if(q)q.focus();}if(id==="tqty"){e.preventDefault();act("send",{});}});
+(function(){const E=["👕","📚","🧸","🪴","🎒","🍳","👟","🧥","🎲","🪑","🧣","🕯️","🎨","🧩","☕","👒","🎸","🖼️"],bg=document.getElementById("bg");
+for(let i=0;i<10;i++){const s=document.createElement("span"),d=16+Math.random()*14;s.textContent=E[i%E.length];
+s.style.cssText=`left:${Math.random()*94}%;font-size:${26+Math.random()*26}px;animation-duration:${d}s;animation-delay:-${Math.random()*d}s;--t:${Math.random()*90}%`;bg.appendChild(s);}})();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Netlify publica solo la app: las guías y las reglas no quedan públicas.
+[build]
+  publish = "1 - App para Netlify"

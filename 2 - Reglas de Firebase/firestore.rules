@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOrg() {
+      return request.auth != null
+        && request.auth.token.get('email', '') == 'organizacion@desapego.app';
+    }
+    function person(c) {
+      return /databases/$(database)/documents/people/$(c);
+    }
+    function onlyCoupons() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coupons']);
+    }
+    // Transferencia: la ficha guarda en "tx" el id de un movimiento nuevo de tipo 'transfer',
+    // y el saldo baja (quien transfiere) o sube (quien recibe) exactamente esa cantidad.
+    function isTransfer(code) {
+      let t = request.resource.data.tx;
+      let m = getAfter(/databases/$(database)/documents/movements/$(t)).data;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coupons', 'tx'])
+        && !exists(/databases/$(database)/documents/movements/$(t))
+        && m.type == 'transfer'
+        && m.uid == request.auth.uid
+        && ((m.personId == code && resource.data.owner == request.auth.uid
+              && request.resource.data.coupons == resource.data.coupons - m.qty)
+          || (m.toId == code
+              && request.resource.data.coupons == resource.data.coupons + m.qty));
+    }
+    match /people/{code} {
+      allow read: if isOrg() || (request.auth != null && resource.data.owner == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['owner','role','coupons','createdAt'])
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.coupons == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.role in ['Estudiante','Docente','No docente','Graduados'];
+      allow update: if request.auth != null
+        && request.resource.data.coupons >= 0
+        && ((isOrg() && onlyCoupons())
+          || (resource.data.owner == request.auth.uid && onlyCoupons()
+              && request.resource.data.coupons == resource.data.coupons - 1)
+          || isTransfer(code));
+      allow delete: if request.auth != null
+        && resource.data.owner == request.auth.uid
+        && resource.data.coupons == 0;
+    }
+    match /movements/{id} {
+      allow read: if isOrg();
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && ((isOrg() && request.resource.data.by == 'org'
+              && (request.resource.data.type == 'take'
+                || (request.resource.data.type == 'give'
+                    && request.resource.data.sectors is list
+                    && request.resource.data.sectors.size() > 0
+                    && request.resource.data.sectors.hasOnly(['Hogar y bazar','Libros y librería','Electrodomésticos','Placard circular']))))
+          || (request.resource.data.by == 'person'
+              && request.resource.data.type == 'consume'
+              && request.resource.data.qty == 1
+              && get(person(request.resource.data.personId)).data.owner == request.auth.uid)
+          || (request.resource.data.by == 'person'
+              && request.resource.data.type == 'transfer'
+              && request.resource.data.qty is int
+              && request.resource.data.qty >= 1
+              && request.resource.data.toId != request.resource.data.personId
+              && get(person(request.resource.data.personId)).data.owner == request.auth.uid
+              && getAfter(person(request.resource.data.personId)).data.tx == id
+              && getAfter(person(request.resource.data.toId)).data.tx == id));
+    }
+  }
+}
